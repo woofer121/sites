@@ -46,7 +46,7 @@ jobs:
           chmod 600 ~/.ssh/o2switch
           ssh-keygen -y -P '' -f ~/.ssh/o2switch >/dev/null
           ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes biya5520@pioche.o2switch.net 'curl -ksS --max-time 10 https://biya5520.odns.fr/api/health >/dev/null 2>&1 || true; sleep 2'
+          curl -ksS --max-time 10 --resolve biya5520.odns.fr:443:109.234.167.27 https://biya5520.odns.fr/api/health >/dev/null 2>&1 || true
           target_url="$(ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes biya5520@pioche.o2switch.net 'python3 -' <<'PY'
           import glob, os, sys
           root = "/home/biya5520/apps/dasoco-api"
@@ -58,7 +58,7 @@ jobs:
                   cmd = open(f"/proc/{pid}/cmdline", "rb").read()
                   if b"wsgi-loader.py" not in cmd and b"migrate_from_source.py" not in cmd:
                       continue
-                  env = dict(x.split(b"=", 1) for x in open(env_path, "rb").read().split(b"\\0") if b"=" in x)
+                  env = dict(x.split(b"=", 1) for x in open(env_path, "rb").read().split(bytes([0])) if b"=" in x)
                   if b"DATABASE_URL" in env:
                       print(env[b"DATABASE_URL"].decode())
                       sys.exit(0)
