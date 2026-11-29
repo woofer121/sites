@@ -9,7 +9,7 @@ TARGET_URL = os.environ["DATABASE_URL"]
 
 
 def main():
-    with psycopg.connect(SOURCE_URL) as source, psycopg.connect(TARGET_URL) as target:
+    with psycopg.connect(SOURCE_URL, connect_timeout=8) as source, psycopg.connect(TARGET_URL, connect_timeout=8) as target:
         target.execute("""CREATE TABLE IF NOT EXISTS analytics_events (
             id BIGSERIAL PRIMARY KEY,
             occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -28,7 +28,10 @@ def main():
                 campaign=EXCLUDED.campaign,is_visit=EXCLUDED.is_visit""", rows)
         target.execute("""SELECT setval(pg_get_serial_sequence('analytics_events','id'),
             GREATEST(COALESCE(MAX(id),1),1), COALESCE(MAX(id),0)>0) FROM analytics_events""")
-    print("DASOCO analytics rows copied:", len(rows))
+        target_count = target.execute("SELECT count(*) FROM analytics_events").fetchone()[0]
+        if target_count != len(rows):
+            raise RuntimeError(f"Verification failed: source={len(rows)}, target={target_count}")
+    print("DASOCO analytics rows copied and verified:", len(rows))
 
 
 if __name__ == "__main__":
