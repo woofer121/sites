@@ -31,8 +31,10 @@ jobs:
           CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
           RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
         run: |
-          response=$(curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" \
+          echo "cPanel token length: ${#CPANEL_API_TOKEN}"
+          response=$(curl -sS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" \
             "https://pioche.o2switch.net:2083/execute/SshWhitelist/add?address=$RUNNER_IP&port=22")
+          echo "cPanel response: $(printf '%s' "$response" | head -c 300)"
           echo "$response" | jq -e '.status == 1' >/dev/null
       - name: Prepare SSH
         env:
