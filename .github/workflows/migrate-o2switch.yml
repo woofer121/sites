@@ -1,0 +1,105 @@
+name: One-time DASOCO migration to o2switch
+
+on:
+  push:
+    branches: [migration-o2switch]
+    paths: [".github/workflows/migrate-o2switch.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: o2switch-dasoco-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration-o2switch
+
+      - name: Allow temporary SSH access
+        id: access
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
+        run: |
+          echo "ipv4=$(curl -4fsS https://api.ipify.org)" >> "$GITHUB_OUTPUT"
+          curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" \
+            "https://pioche.o2switch.net:2083/execute/SshWhitelist/add?address=$(curl -4fsS https://api.ipify.org)&port=22" \
+            | jq -e '.status == 1' >/dev/null
+
+      - name: Prepare SSH and target connection
+        env:
+          SSH_KEY: ${{ secrets.O2SWITCH_SSH_KEY }}
+          RUNNER_IP: ${{ steps.access.outputs.ipv4 }}
+        run: |
+          install -m 700 -d ~/.ssh
+          python3 - <<'PY'
+          import os
+          key = os.environ["SSH_KEY"].replace(chr(13), "").replace(chr(92)+"n", chr(10)).strip()
+          if key.startswith('"') and key.endswith('"'):
+              key = key[1:-1]
+          open(os.path.expanduser("~/.ssh/o2switch"), "w").write(key + chr(10))
+          PY
+          chmod 600 ~/.ssh/o2switch
+          ssh-keygen -y -P '' -f ~/.ssh/o2switch >/dev/null
+          ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes biya5520@pioche.o2switch.net 'curl -ksS --max-time 10 https://biya5520.odns.fr/api/health >/dev/null 2>&1 || true; sleep 2'
+          target_url="$(ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes biya5520@pioche.o2switch.net 'python3 -' <<'PY'
+          import glob, os, sys
+          root = "/home/biya5520/apps/dasoco-api"
+          for env_path in glob.glob("/proc/[0-9]*/environ"):
+              pid = env_path.split("/")[2]
+              try:
+                  if os.readlink(f"/proc/{pid}/cwd") != root:
+                      continue
+                  cmd = open(f"/proc/{pid}/cmdline", "rb").read()
+                  if b"wsgi-loader.py" not in cmd and b"migrate_from_source.py" not in cmd:
+                      continue
+                  env = dict(x.split(b"=", 1) for x in open(env_path, "rb").read().split(b"\\0") if b"=" in x)
+                  if b"DATABASE_URL" in env:
+                      print(env[b"DATABASE_URL"].decode())
+                      sys.exit(0)
+              except (OSError, ValueError):
+                  pass
+          sys.exit("No running app database environment found")
+          PY
+          )"
+          test -n "$target_url"
+          echo "::add-mask::$target_url"
+          printf 'TARGET_DATABASE_URL=%s\n' "$target_url" >> "$GITHUB_ENV"
+
+      - name: Open SSH tunnel
+        run: |
+          ssh -fNT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+            -i ~/.ssh/o2switch -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -L 5433:127.0.0.1:5432 biya5520@pioche.o2switch.net
+
+      - name: Migrate and verify data
+        env:
+          MIGRATION_SOURCE_URL: ${{ secrets.DASOCO_MIGRATION_SOURCE_URL }}
+        run: |
+          python3 -m pip install --disable-pip-version-check "psycopg[binary]>=3.2,<4"
+          python3 - <<'PY'
+          import os, runpy
+          from urllib.parse import urlsplit, urlunsplit
+          parts = urlsplit(os.environ["TARGET_DATABASE_URL"])
+          userinfo = parts.netloc.rsplit("@", 1)[0]
+          os.environ["DATABASE_URL"] = urlunsplit((parts.scheme, userinfo + "@127.0.0.1:5433", parts.path, parts.query, parts.fragment))
+          if not os.environ.get("MIGRATION_SOURCE_URL"):
+              raise SystemExit("Migration source secret is missing.")
+          runpy.run_path("dasoco-api/migrate_from_source.py", run_name="__main__")
+          PY
+
+      - name: Remove temporary SSH access
+        if: always() && steps.access.outputs.ipv4 != ''
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
+          RUNNER_IP: ${{ steps.access.outputs.ipv4 }}
+        run: |
+          for direction in in out; do
+            curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" \
+              "https://pioche.o2switch.net:2083/execute/SshWhitelist/remove?address=$RUNNER_IP&port=22&direction=$direction" >/dev/null || true
+          done
