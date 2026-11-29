@@ -1,0 +1,29 @@
+name: Verify public o2switch applications
+on:
+  push:
+    branches: [migration-o2switch]
+    paths: [".github/workflows/check-o2switch.yml"]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify published routes
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          ok = True
+          for path, marker in [("/", "dasoco"), ("/api/health", None), ("/bmg/", "bmg"), ("/bmg/healthz", None)]:
+              try:
+                  with urllib.request.urlopen("https://biya5520.odns.fr" + path, timeout=15) as reply:
+                      body = reply.read(500000).decode()
+                      if marker:
+                          assert marker in body.lower()
+                      else:
+                          assert json.loads(body)
+                      print(path, reply.status)
+              except Exception as e:
+                  print(path, type(e).__name__, str(e)[:200])
+                  ok = False
+          raise SystemExit(0 if ok else 1)
+          PY
