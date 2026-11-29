@@ -17,7 +17,7 @@ Date de recherche : 9 novembre 2026. Aucun compte créé, aucun contact envoyé.
 
 **Description :** DASOCO conçoit des applications web, logiciels métier, portails clients et utilitaires numériques adaptés aux besoins concrets des organisations. Nous partons des processus réels pour cadrer une première version utile, tester les parcours avec les utilisateurs et faire évoluer l'outil selon les priorités. Interventions possibles à distance partout en France. Les démonstrations du site sont des concepts avec données fictives, et non des références clients.
 
-**Lien :** https://dasoco.onrender.com/
+**Lien :** https://biya5520.odns.fr/
 
 ## Première sélection de pistes B2B — à qualifier avant toute prospection
 

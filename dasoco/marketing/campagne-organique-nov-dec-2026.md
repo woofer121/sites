@@ -18,7 +18,7 @@ Avant de développer un logiciel, il faut comprendre ce qui fonctionne déjà et
 
 DASOCO accompagne cette réflexion et conçoit des outils numériques sur mesure, à partir des usages réels.
 
-Guide : https://dasoco.onrender.com/conseils/remplacer-fichiers-excel-par-application.html
+Guide : https://biya5520.odns.fr/conseils/remplacer-fichiers-excel-par-application.html
 
 #ApplicationMetier #Digitalisation #PME
 
@@ -32,7 +32,7 @@ Pour préparer un projet utile, commencez par trois questions : qui utilisera l'
 
 DASOCO aide les entreprises à transformer un besoin métier en première version concrète.
 
-Guide : https://dasoco.onrender.com/conseils/developpement-logiciel-metier-devis.html
+Guide : https://biya5520.odns.fr/conseils/developpement-logiciel-metier-devis.html
 
 #LogicielSurMesure #TransformationNumerique #Entreprise
 
@@ -46,7 +46,7 @@ L'important est de concevoir des parcours simples, adaptés aux clients comme au
 
 DASOCO imagine et développe des portails et applications sur mesure pour les organisations.
 
-Guide : https://dasoco.onrender.com/conseils/portail-client-sur-mesure.html
+Guide : https://biya5520.odns.fr/conseils/portail-client-sur-mesure.html
 
 #PortailClient #ApplicationWeb #B2B
 

@@ -1,0 +1,39 @@
+name: Deploy DASOCO to o2switch
+
+on:
+  push:
+    branches: [migration-o2switch]
+    paths:
+      - "dasoco/**"
+      - "dasoco-api/**"
+      - ".github/workflows/deploy-o2switch.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: o2switch-dasoco
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration-o2switch
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.O2SWITCH_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/o2switch
+          chmod 600 ~/.ssh/o2switch
+          ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
+      - name: Deploy DASOCO website and API
+        run: |
+          export RSYNC_RSH='ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes'
+          ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes biya5520@pioche.o2switch.net 'mkdir -p ~/public_html ~/apps/dasoco-api'
+          rsync -az --exclude='.git' dasoco/ biya5520@pioche.o2switch.net:~/public_html/
+          rsync -az --exclude='.git' dasoco-api/ biya5520@pioche.o2switch.net:~/apps/dasoco-api/
+          ssh -i ~/.ssh/o2switch -o IdentitiesOnly=yes biya5520@pioche.o2switch.net 'source ~/virtualenv/apps/dasoco-api/3.13/bin/activate && pip install -r ~/apps/dasoco-api/requirements.txt'

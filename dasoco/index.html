@@ -7,10 +7,10 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dasoco.onrender.com/">
+<meta property="og:url" content="https://biya5520.odns.fr/">
 <meta property="og:locale" content="fr_FR">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://dasoco.onrender.com/">
+<link rel="canonical" href="https://biya5520.odns.fr/">
 <meta property="og:title" content="DASOCO — Vos idées méritent leurs propres outils">
 <meta property="og:description" content="Applications web, logiciels métier et outils numériques sur mesure. Vos idées méritent leurs propres outils.">
 <meta name="description" content="DASOCO conçoit des applications web, logiciels métier et outils numériques sur mesure pour les TPE et PME partout en France. De l’idée au produit.">
@@ -88,7 +88,7 @@ body{overflow-x:hidden}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"DASOCO","url":"https://dasoco.onrender.com/","email":"yohan.sube@gmail.com","description":"Conception d’applications web, logiciels métier et outils numériques sur mesure pour les entreprises.","areaServed":{"@type":"Country","name":"France"},"knowsAbout":["Applications web sur mesure","Logiciels métier","Outils numériques","Portails clients","Développement logiciel"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"DASOCO","url":"https://biya5520.odns.fr/","email":"yohan.sube@gmail.com","description":"Conception d’applications web, logiciels métier et outils numériques sur mesure pour les entreprises.","areaServed":{"@type":"Country","name":"France"},"knowsAbout":["Applications web sur mesure","Logiciels métier","Outils numériques","Portails clients","Développement logiciel"]}</script>
 <style id="dasoco-brand-2026">
 /* Identité commune DASOCO : bleu marine, bleu électrique et turquoise, comme LinkedIn */
 :root{--ink:#0b1d3b;--ink2:#102849;--blue:#078af9;--cyan:#00dce4;--paper:#f3f8fc}
@@ -269,7 +269,7 @@ leadForm.addEventListener('submit',async function(e){
   const timeout=setTimeout(()=>controller.abort(),45000);
   const data=Object.fromEntries(new FormData(leadForm).entries());
   try{
-    const response=await fetch('https://dasoco-mail.onrender.com/api/contact',{
+    const response=await fetch('/api/contact',{
       signal:controller.signal,
       method:'POST',
       headers:{'Content-Type':'application/json'},

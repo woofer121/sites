@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dasoco.onrender.com/sitemap.xml
+Sitemap: https://biya5520.odns.fr/sitemap.xml

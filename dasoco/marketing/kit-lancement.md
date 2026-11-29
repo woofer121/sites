@@ -61,7 +61,7 @@ C'est l'intérêt d'une démonstration interactive : rendre une idée visible, r
 
 Chez DASOCO, nous concevons des applications, logiciels et utilitaires numériques adaptés aux besoins métier.
 
-Découvrez les concepts interactifs présentés sur https://dasoco.onrender.com/
+Découvrez les concepts interactifs présentés sur https://biya5520.odns.fr/
 
 **Vous avez une idée d'outil ? Décrivons ensemble une première version.**
 
@@ -83,7 +83,7 @@ DASOCO aide les entreprises à transformer ces idées en applications, logiciels
 
 Pas besoin d'avoir déjà la solution technique : commencez par nous expliquer le problème.
 
-https://dasoco.onrender.com/
+https://biya5520.odns.fr/
 
 #OutilMétier #ApplicationSurMesure #Entrepreneuriat #PME
 
@@ -142,14 +142,14 @@ Distinguer systématiquement le fait observé de l'hypothèse DASOCO. Un secteur
 
 ## Appel à l'action de référence
 
-**Vous avez une idée d'application, un outil métier à créer ou un logiciel qui ne répond pas à votre besoin ? Présentez votre projet à DASOCO : https://dasoco.onrender.com/**
+**Vous avez une idée d'application, un outil métier à créer ou un logiciel qui ne répond pas à votre besoin ? Présentez votre projet à DASOCO : https://biya5520.odns.fr/**
 
 
 ## Plan de visibilité organique — 4 semaines (préparation, pas publication automatique)
 
 **Objectif :** obtenir des visites qualifiées et des demandes de premier échange, sans utiliser le profil LinkedIn personnel et sans publicité payante.
 
-**Canal principal :** page LinkedIn entreprise DASOCO. **Destination :** https://dasoco.onrender.com/#contact. **Preuves :** les cinq démonstrations explicitement identifiées comme concepts fictifs.
+**Canal principal :** page LinkedIn entreprise DASOCO. **Destination :** https://biya5520.odns.fr/#contact. **Preuves :** les cinq démonstrations explicitement identifiées comme concepts fictifs.
 
 | Semaine | Angle | Publication proposée | Destination | Indicateur |
 | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ Une application métier peut réunir les équipements, les signalements, les int
 
 Pour illustrer cette approche, DASOCO propose une **mini-GMAO interactive de démonstration**. Ce concept utilise des données fictives : ce n'est pas une réalisation client.
 
-Découvrez la démonstration : https://dasoco.onrender.com/demos/mini-gmao.html
+Découvrez la démonstration : https://biya5520.odns.fr/demos/mini-gmao.html
 
 Vous avez un besoin similaire, mais avec vos propres règles métier ? Parlons de votre projet.
 
@@ -186,7 +186,7 @@ DASOCO présente un **concept interactif de suivi des interventions** pour illus
 
 Il s'agit d'une démonstration avec données fictives, pas d'une référence client.
 
-Explorer le concept : https://dasoco.onrender.com/demos/suivi-demandes.html
+Explorer le concept : https://biya5520.odns.fr/demos/suivi-demandes.html
 
 Vos processus ne rentrent pas dans les outils standards ? Vos idées méritent leurs propres outils.
 

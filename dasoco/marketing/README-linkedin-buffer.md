@@ -27,9 +27,9 @@ Ne jamais placer la clé dans le code, une issue GitHub, un chat ou un fichier d
 
 ## Exploitation
 
-Script : `scripts/dasoco_linkedin_autopost.py`  
-Workflow : `.github/workflows/dasoco-linkedin-buffer.yml`  
-Hébergement : `https://dasoco.onrender.com/media/linkedin/`  
+Script : `scripts/dasoco_linkedin_autopost.py`
+Workflow : `.github/workflows/dasoco-linkedin-buffer.yml`
+Hébergement : `https://biya5520.odns.fr/media/linkedin/`
 Documentation officielle : https://developers.buffer.com/examples/create-video-post.html
 
 **Contrôle indispensable** : le workflow ne vaut pas preuve de publication tant qu'un `PostActionSuccess` n'a pas retourné un identifiant Buffer, puis que le post n'est pas effectivement apparu sur LinkedIn. Les erreurs de l'API, l'expiration de la clé, les limites du plan Free ou les échecs de déploiement sont susceptibles d'empêcher une publication.

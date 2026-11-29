@@ -34,7 +34,7 @@ Ces missions sont des **annonces actives**, pas des clients obtenus. La candidat
 
 ### Proposition adaptée à 404Works, à personnaliser avant dépôt
 
-> Bonjour, je développe DASOCO, une activité spécialisée dans les applications et les outils numériques adaptés aux processus métier. Votre besoin de création de petites applications, de formulaires et d'automatisations, avec vérification des résultats, correspond bien au type de projets que je réalise. J'ai notamment conçu des démonstrations interactives et des outils web présentés sur https://dasoco.onrender.com/ . Je peux vous présenter une réalisation précise et expliquer le parcours de conception, les tests effectués et les limites de la démonstration. Pour confirmer l'adéquation, quels sont les trois premiers cas d'usage prioritaires et le volume horaire attendu sur la mission ?
+> Bonjour, je développe DASOCO, une activité spécialisée dans les applications et les outils numériques adaptés aux processus métier. Votre besoin de création de petites applications, de formulaires et d'automatisations, avec vérification des résultats, correspond bien au type de projets que je réalise. J'ai notamment conçu des démonstrations interactives et des outils web présentés sur https://biya5520.odns.fr/ . Je peux vous présenter une réalisation précise et expliquer le parcours de conception, les tests effectués et les limites de la démonstration. Pour confirmer l'adéquation, quels sont les trois premiers cas d'usage prioritaires et le volume horaire attendu sur la mission ?
 
 Aucun CV, références clients ni tarif inventés. Ne pas publier cette proposition sans confirmation de la disponibilité réelle requise.
 

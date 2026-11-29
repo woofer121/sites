@@ -19,8 +19,8 @@
 
 ## Deux idées de contenu organique à créer
 
-- **« Pourquoi une automatisation de devis doit commencer par un processus simple »** : cas fictif d'un artisan, réception du besoin → qualification → brouillon du devis → validation humaine ; différencier exemple pédagogique et prestation client réelle. Appel à l'action vers https://dasoco.onrender.com/demos/generateur-devis.html.
-- **« Un mini-tableau de bord pour suivre les demandes sans refondre tout le logiciel »** : 3 indicateurs, responsables, suivi des retards, liens vers le simulateur https://dasoco.onrender.com/demos/tableau-de-bord.html. Ne pas promettre un résultat chiffré.
+- **« Pourquoi une automatisation de devis doit commencer par un processus simple »** : cas fictif d'un artisan, réception du besoin → qualification → brouillon du devis → validation humaine ; différencier exemple pédagogique et prestation client réelle. Appel à l'action vers https://biya5520.odns.fr/demos/generateur-devis.html.
+- **« Un mini-tableau de bord pour suivre les demandes sans refondre tout le logiciel »** : 3 indicateurs, responsables, suivi des retards, liens vers le simulateur https://biya5520.odns.fr/demos/tableau-de-bord.html. Ne pas promettre un résultat chiffré.
 
 ## Priorités de la semaine
 

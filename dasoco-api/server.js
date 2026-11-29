@@ -3,7 +3,7 @@ const http = require("node:http");
 const PORT = process.env.PORT || 10000;
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const TO_EMAIL = process.env.CONTACT_TO || "yohan.sube@gmail.com";
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://dasoco.onrender.com";
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://biya5520.odns.fr";
 const FROM_EMAIL = process.env.RESEND_FROM || "DASOCO <onboarding@resend.dev>";
 const requests = new Map();
 
