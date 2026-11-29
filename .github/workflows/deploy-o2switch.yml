@@ -41,8 +41,16 @@ jobs:
           SSH_KEY: ${{ secrets.O2SWITCH_SSH_KEY }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/o2switch
+          python3 - <<'PY'
+          import os
+          key = os.environ["SSH_KEY"].replace(chr(13), "").replace(chr(92)+"n", chr(10)).strip()
+          if key.startswith('"') and key.endswith('"'):
+              key = key[1:-1]
+          open(os.path.expanduser("~/.ssh/o2switch"), "w").write(key + chr(10))
+          PY
           chmod 600 ~/.ssh/o2switch
+          echo "SSH key header: $(head -n 1 ~/.ssh/o2switch); lines: $(wc -l < ~/.ssh/o2switch)"
+          ssh-keygen -y -P '' -f ~/.ssh/o2switch >/dev/null
           ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
       - name: Deploy DASOCO website and API
         run: |
