@@ -1,0 +1,42 @@
+#map .locate-me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cfdbd6;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 13px/1.2 Manrope, system-ui, sans-serif;
+  box-shadow: 0 2px 8px #17323530;
+}
+#map .locate-me svg { color: #0969e8 }
+#map .locate-me:disabled { cursor: wait }
+.location-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #244b66;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.location-info span:not(:empty) { padding: 8px 0 }
+.location-info span:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  background: #0969e8;
+  border-radius: 50%;
+}
+.location-info button {
+  min-height: 44px;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  font-weight: 800;
+  text-decoration: underline;
+}
