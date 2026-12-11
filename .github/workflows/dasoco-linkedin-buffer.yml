@@ -1,8 +1,6 @@
 name: DASOCO - LinkedIn videos via Buffer
 
 on:
-  schedule:
-    - cron: '15 5 * * *'
   workflow_dispatch:
 
 permissions:
