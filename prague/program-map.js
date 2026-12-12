@@ -79,9 +79,9 @@ let map = null;
   });
 
   map = L.map('map', {scrollWheelZoom: false, zoomAnimation: false, markerZoomAnimation: false, zoomSnap: 0.25});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  window.praguePlan(map, L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: '© OpenStreetMap contributors'
-  }).addTo(map);
+  }));
   const pins = L.layerGroup().addTo(map);
   const terminal = places.find(p => p.key === 'airport');
   let visible = [];

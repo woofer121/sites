@@ -1,0 +1,9 @@
+{
+  "id": "./mobile.html", "name": "Prague, à deux", "short_name": "Prague à deux",
+  "lang": "fr", "scope": "./", "start_url": "./mobile.html?source=home",
+  "display": "standalone", "background_color": "#f7f5f0", "theme_color": "#f7f5f0",
+  "icons": [
+    {"src":"./prague-icon.png", "sizes":"512x512", "type":"image/png", "purpose":"any maskable"},
+    {"src":"./prague-icon.svg", "sizes":"any", "type":"image/svg+xml"}
+  ]
+}

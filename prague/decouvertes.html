@@ -6,7 +6,7 @@
 <meta name="description" content="Une sélection de lieux insolites, histoires et petits défis pour découvrir Prague autrement.">
 <title>Prague, à deux · Les découvertes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--bg:#f5f1e8;--paper:#fffdf8;--ink:#253a34;--muted:#657169;--line:#dedfd5;--accent:#b53c29;--green:#345b47;--serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans)}a{color:inherit}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -169,6 +169,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline-color:#9ebba8}
 @media(max-width:650px){header{padding:14px 16px}.brand{font-size:14px}.back{font-size:11px}.map-panel{padding:13px}.card{padding:12px}.map-heading h2{font-size:28px}.map-legend{font-size:11px}}
 
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./prague-icon.png">
+<link rel="icon" href="./prague-icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-title" content="Prague à deux">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="./offline.css?v=1">
 </head>
 <body>
 <header><a class="brand" href="./index.html">VOTRE <em>PRAGUE</em><small>LE CITY GUIDE À DEUX</small></a><a class="back" href="./mobile.html">← Notre parcours prévu</a></header>
@@ -186,8 +192,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline-color:#9ebba8}
 <p class="footer-note"><a href="./credits-photos.html">Crédits et licences des photos ↗</a></p>
 
 </main><div class="toast" id="toast" role="status"></div>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="stylesheet" href="./leaflet.css" crossorigin="">
+<script src="./leaflet.js" crossorigin=""></script>
+<script src="./city-map.js?v=1"></script>
+<script src="./offline.js?v=1"></script>
+
 <script>
 (()=>{
 'use strict';
@@ -270,7 +279,7 @@ function updateMapMarkers(){Object.keys(mapMarkers).forEach(id=>mapMarkers[id].s
 function initMap(){
  if(!window.L)return;
  const map=L.map('prague-map',{scrollWheelZoom:false}).setView([50.0875,14.4213],13);discoveryMap=map;
- L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',{maxZoom:20,subdomains:['a','b','c'],attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.openstreetmap.fr/" target="_blank" rel="noopener">OpenStreetMap France</a>'}).addTo(map);
+ window.praguePlan(map, L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',{maxZoom:20,subdomains:['a','b','c'],attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.openstreetmap.fr/" target="_blank" rel="noopener">OpenStreetMap France</a>'}));
  function markerIcon(isSaved,isPlanned){const color=isPlanned?'#168b58':isSaved?'#e53935':'#26384f';const glyph=isPlanned&&isSaved?'♥':isPlanned?'✓':isSaved?'♥':'';const html='<span style="display:flex;align-items:center;justify-content:center;width:29px;height:29px;border:3px solid #fff;border-radius:50%;background:'+color+';box-shadow:0 2px 8px #101a2b66;color:'+(isPlanned&&isSaved?'#ffdddd':'#fff')+';font:700 14px/1 Arial">'+glyph+'</span>';return L.divIcon({className:'favorite-map-marker',html:html,iconSize:[29,29],iconAnchor:[14,14],popupAnchor:[0,-14]});}
 function updateMapMarkers(){Object.keys(mapMarkers).forEach(id=>mapMarkers[id].setIcon(markerIcon(saved.includes(id),!!plannedInfo[id])));}
 places.forEach(p=>{const point=coords[p.id];if(!point)return;const info=plannedInfo[p.id];let popup='<strong>'+esc(p.name)+'</strong>';if(info){popup+='<div style="margin:7px 0;padding:8px 10px;background:#eaf6ef;border-radius:9px;color:#17633f"><b>✓ Déjà au programme</b><br>'+esc(info.date)+' · '+esc(info.time)+'<br><b>'+esc(info.slot)+'</b><br><br><b>Avant :</b> '+esc(info.before)+'<br><b>Après :</b> '+esc(info.after)+'</div>';}popup+='<a href="#lieu-'+p.id+'" data-map-place="'+p.id+'">Voir la découverte ↓</a>';mapMarkers[p.id]=L.marker(point,{icon:markerIcon(saved.includes(p.id),!!info)}).addTo(map).bindPopup(popup);});
