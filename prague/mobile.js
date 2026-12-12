@@ -1,4 +1,4 @@
-/* Frise mobile, sans carte ; données partagées avec le carnet principal. */
+/* Frise mobile ; données partagées avec le carnet principal. */
 (() => {
  'use strict';
  const root=document.getElementById('days');
@@ -32,6 +32,6 @@
  const links=[...document.querySelectorAll('.tabs a')];
  function active(id){links.forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
  active('jour-0');
- if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)active(e.target.id);},{rootMargin:'-90px 0px -60% 0px',threshold:0});document.querySelectorAll('#days section').forEach(sec=>obs.observe(sec));}
+ if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)active(e.target.id);},{rootMargin:'-90px 0px -60% 0px',threshold:0});document.querySelectorAll('#carte, #days section').forEach(sec=>obs.observe(sec));}
  links.forEach(a=>a.addEventListener('click',()=>active(a.hash.slice(1))));
 })();
