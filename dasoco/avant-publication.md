@@ -5,8 +5,8 @@ Cette liste doit être terminée avant de présenter le site comme pleinement op
 ## Identité et contact
 - [ ] Vérifier la dénomination commerciale DASOCO et l'identité de l'exploitant.
 - [ ] Ajouter les informations légales obligatoires applicables à l'entreprise individuelle / micro-entreprise.
-- [ ] Ajouter une adresse de contact professionnelle réellement consultée.
-- [ ] Relier le formulaire à un canal sécurisé et tester l'envoi.
+- [x] Publier l’adresse de contact professionnelle contact@dasoco.fr.
+- [x] Vérifier la réception depuis le formulaire HTTPS et par e-mail direct (15 décembre 2026).
 - [ ] Ajouter les informations d'hébergement requises dans les mentions légales.
 
 ## Cadre commercial

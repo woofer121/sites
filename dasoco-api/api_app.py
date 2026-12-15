@@ -4,23 +4,23 @@ import os
 import re
 import time
 from datetime import datetime, timezone
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+import subprocess
+from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 
 import psycopg
 
 ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://biya5520.odns.fr").rstrip("/")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 ADMIN_SECRET = os.environ.get("ANALYTICS_ADMIN_SECRET", "")
-RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
-CONTACT_TO = os.environ.get("CONTACT_TO", "yohan.sube@gmail.com")
-RESEND_FROM = os.environ.get("RESEND_FROM", "DASOCO <onboarding@resend.dev>")
+CONTACT_TO = "contact@dasoco.fr"
+CONTACT_ORIGINS = {ORIGIN, "https://dasoco.fr", "https://www.dasoco.fr", "https://dasoco.onrender.com"}
 _rate = {}
 _last_cleanup = 0
 
 
 def _json(start_response, status, data, origin=ORIGIN):
-    body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    body = b"" if status == 204 else json.dumps(data, ensure_ascii=False).encode("utf-8")
     headers = [
         ("Content-Type", "application/json; charset=utf-8"),
         ("Content-Length", str(len(body))),
@@ -90,37 +90,42 @@ def _throttle(key, limit, span):
 
 
 def _contact(environ, start_response):
+    def respond(status, data):
+        return _json(start_response, status, data, environ.get("HTTP_ORIGIN") or ORIGIN)
+
     ip = (environ.get("HTTP_X_FORWARDED_FOR") or environ.get("REMOTE_ADDR") or "unknown").split(",")[0].strip()
     if not _throttle("contact:" + ip, 8, 900):
-        return _json(start_response, 429, {"error": "Trop de demandes. Réessayez dans quelques minutes."})
+        return respond(429, {"error": "Trop de demandes. Réessayez dans quelques minutes."})
     try:
         data = _read_body(environ, 12000)
     except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
-        return _json(start_response, 400, {"error": "Le contenu de la demande est invalide."})
+        return respond(400, {"error": "Le contenu de la demande est invalide."})
     if str(data.get("website") or "").strip():
-        return _json(start_response, 200, {"ok": True})
+        return respond(200, {"ok": True})
     name = str(data.get("name") or "").strip()[:120]
     company = str(data.get("company") or "").strip()[:160]
     email = str(data.get("email") or "").strip()[:254]
     need = str(data.get("need") or "").strip()[:5000]
     if not name or not need or not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
-        return _json(start_response, 400, {"error": "Merci de vérifier les champs obligatoires."})
-    if not RESEND_API_KEY:
-        return _json(start_response, 503, {"error": "Le service d'envoi n'est pas encore configuré."})
+        return respond(400, {"error": "Merci de vérifier les champs obligatoires."})
     title = re.sub(r"[\r\n]+", " ", company or name)
     message = "Nouvelle demande depuis le site DASOCO\n\nNom : {}\nEntreprise : {}\nE-mail : {}\n\nBesoin :\n{}".format(name, company or "Non précisée", email, need)
-    payload = json.dumps({"from": RESEND_FROM, "to": [CONTACT_TO], "reply_to": email,
-                          "subject": "Demande de contact DASOCO - " + title, "text": message}).encode()
-    request = Request("https://api.resend.com/emails", data=payload,
-                      headers={"Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json"})
     try:
-        with urlopen(request, timeout=20) as response:
-            if response.status < 200 or response.status >= 300:
-                raise URLError("HTTP {}".format(response.status))
-        return _json(start_response, 200, {"ok": True})
-    except (HTTPError, URLError, TimeoutError) as error:
-        print("Contact delivery failed:", getattr(error, "code", "network error"))
-        return _json(start_response, 502, {"error": "L'envoi a échoué. Réessayez ou contactez-nous directement."})
+        mail = EmailMessage()
+        mail["From"] = "DASOCO <" + CONTACT_TO + ">"
+        mail["To"] = CONTACT_TO
+        mail["Reply-To"] = email
+        mail["Subject"] = "Demande de contact DASOCO - " + title
+        mail["Date"] = formatdate(localtime=True)
+        mail["Message-ID"] = make_msgid(domain="dasoco.fr")
+        mail.set_content(message, cte="quoted-printable")
+        subprocess.run(["/usr/sbin/sendmail", "-i", "-f", CONTACT_TO, CONTACT_TO],
+                       input=mail.as_bytes(), check=True, timeout=20,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return respond(200, {"ok": True})
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print("Contact delivery failed:", type(error).__name__)
+        return respond(502, {"error": "L'envoi a échoué. Réessayez ou contactez-nous directement."})
 
 
 def _collect(environ, start_response):
@@ -180,12 +185,14 @@ def _summary(environ, start_response):
 
 def application(environ, start_response):
     origin = environ.get("HTTP_ORIGIN", "")
-    if origin and origin.rstrip("/") != ORIGIN:
-        return _json(start_response, 403, {"error": "Origine non autorisée."})
-    if environ.get("REQUEST_METHOD") == "OPTIONS":
-        return _json(start_response, 204, {})
     path = _path(environ)
     method = environ.get("REQUEST_METHOD", "GET")
+    contact = path in ("/api/contact", "/contact")
+    allowed = CONTACT_ORIGINS if contact else {ORIGIN}
+    if origin and origin not in allowed:
+        return _json(start_response, 403, {"error": "Origine non autorisée."})
+    if method == "OPTIONS":
+        return _json(start_response, 204, {}, origin or ORIGIN)
     if method == "GET" and path in ("/api/health", "/health"):
         try:
             with _connection() as db:
@@ -193,7 +200,7 @@ def application(environ, start_response):
             return _json(start_response, 200, {"ok": True, "service": "dasoco-api"})
         except Exception:
             return _json(start_response, 503, {"ok": False, "reason": "database unavailable"})
-    if method == "POST" and path in ("/api/contact", "/contact"):
+    if method == "POST" and contact:
         return _contact(environ, start_response)
     if method == "POST" and path in ("/api/collect", "/collect"):
         return _collect(environ, start_response)

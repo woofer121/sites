@@ -1,27 +1,17 @@
-# Envoi des demandes de contact
+# Demandes de contact DASOCO
 
-Le formulaire du site transmet les demandes à ce service Node.js. Le serveur envoie les messages via l'API HTTPS de Resend (aucune connexion SMTP sortante nécessaire).
+Les formulaires de dasoco.fr et de l’ancienne adresse Render envoient les demandes à `https://dasoco.fr/api/contact`. La boîte de réception est `contact@dasoco.fr` chez o2switch. Le champ « Répondre à » reprend l’adresse du visiteur.
 
-## Configuration Render
+## Production
 
-Sur le service `dasoco-mail`, définir :
+Le site de production est dans `~/dasoco-web`. La synchronisation de la branche `main` vers `~/public_html` ne met pas à jour ce répertoire. Conserver les URL du domaine de production lors de la publication.
 
-- `RESEND_API_KEY` : clé API secrète créée dans Resend.
-- `CONTACT_TO` : adresse qui reçoit les demandes (par défaut `yohan.sube@gmail.com`).
-- `ALLOWED_ORIGIN` : `https://dasoco.onrender.com`.
-- `RESEND_FROM` : facultatif. Par défaut `DASOCO <onboarding@resend.dev>`.
+Le code Python de l’API se trouve dans `dasoco-api/api_app.py` sur la branche `migration-o2switch`. Passenger utilise `~/apps/dasoco-api`. Le serveur remet le message à la messagerie locale via `/usr/sbin/sendmail` avec un destinataire fixe. Aucun mot de passe de boîte mail n’est nécessaire dans le code. Les contrôles des champs, le champ piège et la limitation à huit demandes en quinze minutes restent actifs.
 
-## Mise en service sans nom de domaine
+## Compatibilité
 
-1. Créer un compte sur https://resend.com/.
-2. Vérifier l'adresse e-mail du compte.
-3. Créer une clé API dans la rubrique API Keys.
-4. Ajouter cette clé dans Render > service `dasoco-mail` > Environment sous le nom `RESEND_API_KEY`.
-5. Enregistrer et attendre le redéploiement.
-6. Vérifier `https://dasoco-mail.onrender.com/health` : `configured` doit être `true`.
+Le service Node.js `dasoco-mail` relaie les demandes des anciennes pages vers l’API de production. Il conserve son contrôle d’origine et ne transmet que les champs du formulaire. Les paramètres historiques de Resend, de Gmail et `CONTACT_TO` ne déterminent plus la destination. Ne pas supprimer les secrets d’autres services.
 
-Avec l'adresse de test `onboarding@resend.dev`, Resend limite les destinataires à l'adresse e-mail propriétaire du compte Resend. Pour envoyer à d'autres destinataires et utiliser une adresse d'expédition DASOCO, il faudra ensuite vérifier un domaine dans Resend et configurer ses DNS. Aucun domaine personnalisé n'est requis pour le premier test si l'adresse de réception correspond à celle du compte Resend.
+## Vérification
 
-La clé API reste uniquement dans les variables d'environnement Render : ne jamais la publier dans GitHub ni la partager dans un message.
-
-Le service conserve la validation des champs, le champ piège anti-robots et une limite de 8 demandes par IP sur 15 minutes.
+Depuis le formulaire, soumettre une demande identifiée comme test avec une adresse de réponse contrôlée. Vérifier la confirmation sur le site, la réception dans le webmail et le destinataire proposé pour la réponse. Vérifier également le lien de contact direct et la page de confidentialité.
