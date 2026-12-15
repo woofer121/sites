@@ -8,6 +8,7 @@ import subprocess
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
+import contact_delivery
 import psycopg
 
 ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://biya5520.odns.fr").rstrip("/")
@@ -101,31 +102,30 @@ def _contact(environ, start_response):
     except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
         return respond(400, {"error": "Le contenu de la demande est invalide."})
     if str(data.get("website") or "").strip():
-        return respond(200, {"ok": True})
+        return respond(400, {"error": "Le contenu de la demande est invalide."})
     name = str(data.get("name") or "").strip()[:120]
     company = str(data.get("company") or "").strip()[:160]
     email = str(data.get("email") or "").strip()[:254]
     need = str(data.get("need") or "").strip()[:5000]
     if not name or not need or not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
         return respond(400, {"error": "Merci de vérifier les champs obligatoires."})
-    title = re.sub(r"[\r\n]+", " ", company or name)
-    message = "Nouvelle demande depuis le site DASOCO\n\nNom : {}\nEntreprise : {}\nE-mail : {}\n\nBesoin :\n{}".format(name, company or "Non précisée", email, need)
     try:
-        mail = EmailMessage()
-        mail["From"] = "DASOCO <" + CONTACT_TO + ">"
-        mail["To"] = CONTACT_TO
-        mail["Reply-To"] = email
-        mail["Subject"] = "Demande de contact DASOCO - " + title
-        mail["Date"] = formatdate(localtime=True)
-        mail["Message-ID"] = make_msgid(domain="dasoco.fr")
-        mail.set_content(message, cte="quoted-printable")
-        subprocess.run(["/usr/sbin/sendmail", "-i", "-f", CONTACT_TO, CONTACT_TO],
-                       input=mail.as_bytes(), check=True, timeout=20,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return respond(200, {"ok": True})
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        print("Contact delivery failed:", type(error).__name__)
-        return respond(502, {"error": "L'envoi a échoué. Réessayez ou contactez-nous directement."})
+        contact_delivery.prospect_address(email)
+        for field in (name, company, need):
+            field.encode("utf-8")
+    except (ValueError, UnicodeError):
+        return respond(400, {"error": "Merci de vérifier les champs obligatoires."})
+    try:
+        ident = contact_delivery.record(name, company, email, need)
+    except (OSError, contact_delivery.sqlite3.Error):
+        print("DASOCO contact storage unavailable")
+        return respond(503, {"error": "La sauvegarde est indisponible. Merci de réessayer."})
+    try:
+        if contact_delivery.accepted_by_both(ident):
+            return respond(200, {"ok": True})
+    except (OSError, contact_delivery.sqlite3.Error):
+        print("DASOCO contact delivery state unavailable")
+    return respond(502, {"error": "Votre demande a été sauvegardée, mais l'envoi n'a pas encore abouti. Nous allons réessayer automatiquement."})
 
 
 def _collect(environ, start_response):
