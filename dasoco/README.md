@@ -12,10 +12,10 @@ Espace dédié au relancement de DASOCO, indépendant des autres projets présen
 Après publication du dépôt sur GitHub Pages à la racine du dépôt, le site peut être consulté dans le sous-répertoire `/dasoco/`. L'URL exacte dépend de la configuration Pages.
 
 ## Avant publication commerciale
-1. Configurer une adresse e-mail ou un canal de contact et connecter le formulaire.
+1. Vérifier la réception des demandes à contact@dasoco.fr.
 2. Ajouter les mentions légales, politique de confidentialité et informations de l'entreprise.
 3. Vérifier le statut administratif, les coordonnées et les modalités contractuelles.
 4. Remplacer ou compléter les concepts de démonstration par des applications réellement testées.
 5. Vérifier le domaine et l'hébergement sans modifier les autres projets du dépôt.
 
-Le formulaire de contact est volontairement non connecté : il ne transmet ni ne stocke aucune donnée en l'état.
+Le formulaire transmet les demandes à `https://dasoco.fr/api/contact`. Le [service de contact](../dasoco-api/README.md) les achemine vers `contact@dasoco.fr`.

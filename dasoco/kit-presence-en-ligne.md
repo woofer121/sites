@@ -14,6 +14,8 @@ Prestations réalisables à distance partout en France.
 
 Vous avez un processus répétitif, un fichier devenu difficile à gérer ou une idée d'outil ? Parlons-en.
 
+Écrivez-nous à contact@dasoco.fr.
+
 ## Spécialités LinkedIn
 - Développement d'applications métier
 - Logiciels et outils web sur mesure
@@ -33,7 +35,7 @@ Conception d'applications web, d'utilitaires métier, d'automatisations et de ta
 DASOCO
 Applications métier · Automatisations · Outils sur mesure
 Vos idées méritent leurs propres outils.
-https://dasoco.fr
+contact@dasoco.fr · https://dasoco.fr
 
 ## Bannière LinkedIn — texte
 VOS IDÉES MÉRITENT LEURS PROPRES OUTILS.
