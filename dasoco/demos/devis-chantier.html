@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<script>
+// Redirection de cette seule page sur l'ancien domaine Render.
+if (window.location.hostname === 'dasoco.onrender.com' && window.location.pathname === '/demos/devis-chantier.html') {
+  window.location.replace('https://dasoco.fr/demos/devis-chantier.html' + window.location.search + window.location.hash);
+}
+</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet de devis chantier | Démo DASOCO</title>
 <meta name="description" content="Testez le suivi des devis d’une entreprise du bâtiment, du chiffrage des travaux au passage en facturation.">

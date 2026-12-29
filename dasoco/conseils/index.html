@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head>
+<script>
+// Redirection de cette seule page sur l'ancien domaine Render.
+if (window.location.hostname === 'dasoco.onrender.com' && window.location.pathname === '/conseils/index.html') {
+  window.location.replace('https://dasoco.fr/conseils/index.html' + window.location.search + window.location.hash);
+}
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b3b"><meta name="robots" content="index,follow">
 <title>Ressources métier : applications, automatisation, pilotage | DASOCO</title>
 <meta name="description" content="Explorez les conseils DASOCO pour cadrer vos projets d'applications métier, logiciels sur mesure, tableaux de bord et automatisations. Dix guides pratiques pour les entreprises.">

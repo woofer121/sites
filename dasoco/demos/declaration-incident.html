@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="fr">
-<head><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<head>
+<script>
+// Redirection de cette seule page sur l'ancien domaine Render.
+if (window.location.hostname === 'dasoco.onrender.com' && window.location.pathname === '/demos/declaration-incident.html') {
+  window.location.replace('https://dasoco.fr/demos/declaration-incident.html' + window.location.search + window.location.hash);
+}
+</script><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f7fb">
 <meta name="description" content="Démonstration DASOCO : déclaration et suivi d'incident.">

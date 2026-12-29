@@ -1,9 +1,9 @@
 <!doctype html><html lang="fr"><head>
 <meta charset="utf-8">
 <script>
-// Redirect the legacy Render hostname only; leave the production domain untouched.
-if (window.location.hostname === 'dasoco.onrender.com') {
-  window.location.replace('https://dasoco.fr' + window.location.pathname + window.location.search + window.location.hash);
+// Redirection de cette seule page sur l'ancien domaine Render.
+if (window.location.hostname === 'dasoco.onrender.com' && window.location.pathname === '/methode.html') {
+  window.location.replace('https://dasoco.fr/methode.html' + window.location.search + window.location.hash);
 }
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">

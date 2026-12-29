@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="fr"><head><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b57"><meta name="description" content="Démonstration de cartographie interactive des besoins d'un territoire."><title>Cartographie des besoins — DASOCO</title>
+<html lang="fr"><head>
+<script>
+// Redirection de cette seule page sur l'ancien domaine Render.
+if (window.location.hostname === 'dasoco.onrender.com' && window.location.pathname === '/demos/cartographie-besoins.html') {
+  window.location.replace('https://dasoco.fr/demos/cartographie-besoins.html' + window.location.search + window.location.hash);
+}
+</script><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b57"><meta name="description" content="Démonstration de cartographie interactive des besoins d'un territoire."><title>Cartographie des besoins — DASOCO</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
