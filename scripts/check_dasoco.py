@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import sys
 
 ROOT = Path(__file__).resolve().parents[1] / "dasoco"
-BASE = "https://dasoco.onrender.com"
+BASE = "https://dasoco.fr"
 errors = []
 
 class Page(HTMLParser):
@@ -37,7 +37,7 @@ def local_path(href, source):
     if href.startswith(("#", "mailto:", "tel:", "javascript:", "data:")):
         return None
     p = urlparse(href)
-    if p.scheme and (p.scheme not in ("http", "https") or p.netloc != "dasoco.onrender.com"):
+    if p.scheme and (p.scheme not in ("http", "https") or p.netloc not in ("dasoco.fr", "dasoco.onrender.com")):
         return None
     if p.scheme or href.startswith("/"):
         rel = unquote(p.path).lstrip("/") or "index.html"
