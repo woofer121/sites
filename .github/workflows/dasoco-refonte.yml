@@ -1,0 +1,130 @@
+name: DASOCO - Publication refonte accueil
+on:
+  push:
+    branches: [dasoco-accueil-20261229]
+    paths: ['dasoco/index.html', 'dasoco/demonstrations.html', 'dasoco/methode.html', 'dasoco/sitemap.xml', '.github/workflows/dasoco-refonte.yml']
+permissions:
+  contents: read
+concurrency:
+  group: o2switch-dasoco
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate pages and links
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import xml.etree.ElementTree as ET
+          root=Path('dasoco')
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.ids=[]; self.links=[]; self.sections=0
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if a.get('id'): self.ids.append(a['id'])
+                  if tag=='section': self.sections+=1
+                  for attr in ('href','src'):
+                      if a.get(attr): self.links.append(a[attr])
+          for path in ('index.html','demonstrations.html','methode.html'):
+              c=Check(); c.feed((root/path).read_text())
+              assert len(c.ids)==len(set(c.ids))
+              for link in c.links:
+                  if link.startswith(('#','mailto:','tel:')): continue
+                  p=urlparse(link)
+                  if p.scheme and p.netloc!='dasoco.fr': continue
+                  if not p.path: continue
+                  target=root / p.path.lstrip('/')
+                  if p.path=='/': target=root/'index.html'
+                  assert target.exists(), (path,link)
+              if path=='index.html':
+                  assert c.sections==4 and {'leadForm','leadSubmit','formNotice'}<=set(c.ids)
+          ET.parse(root/'sitemap.xml')
+          PY
+      - name: Get runner IP
+        id: runner-ip
+        run: echo "ipv4=$(curl -4fsS https://api.ipify.org)" >> "$GITHUB_OUTPUT"
+      - name: Allow runner SSH access temporarily and identify the correct DASOCO root
+        id: domain
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
+          RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
+        run: |
+          test -n "$CPANEL_API_TOKEN" && test -n "$RUNNER_IP"
+          response=$(curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" "https://pioche.o2switch.net:2083/execute/SshWhitelist/add?address=$RUNNER_IP&port=22")
+          printf '%s' "$response" | jq -e '.status == 1' >/dev/null
+          docroot=$(curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" 'https://pioche.o2switch.net:2083/execute/DomainInfo/single_domain_data?domain=dasoco.fr' | jq -er '.data.documentroot | select(type=="string")')
+          case "$docroot" in /home/biya5520/*) ;; *) echo "Unexpected domain root"; exit 1 ;; esac
+          printf 'path=%s\n' "$docroot" >> "$GITHUB_OUTPUT"
+      - name: Prepare existing SSH connection
+        env:
+          SSH_KEY: ${{ secrets.O2SWITCH_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          python3 - <<'PY'
+          import os
+          key=os.environ['SSH_KEY'].replace(chr(13),'').replace(chr(92)+'n',chr(10)).strip()
+          if key.startswith('"') and key.endswith('"'): key=key[1:-1]
+          assert key
+          open(os.path.expanduser('~/.ssh/o2switch'),'w').write(key+'\n')
+          PY
+          chmod 600 ~/.ssh/o2switch
+          ssh-keygen -y -P '' -f ~/.ssh/o2switch >/dev/null
+          ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
+      - name: Back up and publish only four static DASOCO files
+        env:
+          DOCROOT: ${{ steps.domain.outputs.path }}
+        run: |
+          set -euo pipefail
+          host=biya5520@pioche.o2switch.net
+          opts=(-i "$HOME/.ssh/o2switch" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+          expected=67ce9ce74046eb83e31a7dc8be04e72c6f56d9b13d44c82fa3d17647dde1606e
+          stage=$(ssh "${opts[@]}" "$host" "mktemp -d \$HOME/dasoco-refonte-20261229.XXXXXXXX")
+          scp "${opts[@]}" dasoco/{index.html,demonstrations.html,methode.html,sitemap.xml} "$host:$stage/"
+          ssh "${opts[@]}" "$host" bash -s -- "$DOCROOT" "$stage" "$expected" <<'REMOTE'
+          set -eu
+          docroot="$1"; stage="$2"; expected="$3"
+          test -d "$docroot" && test -f "$docroot/index.html"
+          actual=$(sha256sum "$docroot/index.html" | cut -d' ' -f1)
+          test "$actual" = "$expected" || { echo "Homepage differs from the verified production copy; refusing to overwrite"; exit 1; }
+          backup="$stage/backup"
+          mkdir -m 700 "$backup"
+          for name in index.html demonstrations.html methode.html sitemap.xml; do
+            test -s "$stage/$name"
+            if test -f "$docroot/$name"; then cp -p "$docroot/$name" "$backup/$name"; fi
+          done
+          rollback() {
+            for name in index.html demonstrations.html methode.html sitemap.xml; do
+              if test -f "$backup/$name"; then cp -p "$backup/$name" "$docroot/$name"; else rm -f "$docroot/$name"; fi
+              rm -f "$docroot/.$name.refonte.tmp"
+            done
+          }
+          trap 'rollback' ERR
+          for name in demonstrations.html methode.html sitemap.xml index.html; do
+            install -m 644 "$stage/$name" "$docroot/.$name.refonte.tmp"
+            mv -f "$docroot/.$name.refonte.tmp" "$docroot/$name"
+          done
+          echo "Four static files published; backup retained outside public files."
+          REMOTE
+      - name: Verify the actual public website
+        run: |
+          set -euo pipefail
+          for path in index.html demonstrations.html methode.html sitemap.xml; do
+            curl -fsSL --retry 2 -H 'Cache-Control: no-cache' "https://dasoco.fr/$path?check=$GITHUB_RUN_ID" -o "/tmp/public-$path"
+            cmp "dasoco/$path" "/tmp/public-$path"
+          done
+          curl -fsSL --retry 2 "https://dasoco.fr/?check=$GITHUB_RUN_ID" -o /tmp/public-home.html
+          cmp dasoco/index.html /tmp/public-home.html
+      - name: Remove temporary SSH access
+        if: always() && steps.runner-ip.outputs.ipv4 != ''
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
+          RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
+        run: |
+          for direction in in out; do
+            curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" "https://pioche.o2switch.net:2083/execute/SshWhitelist/remove?address=$RUNNER_IP&port=22&direction=$direction" >/dev/null || true
+          done
