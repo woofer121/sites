@@ -1,0 +1,34 @@
+name: DASOCO - deploy logo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dasoco/assets/brand-mark.svg'
+      - '.github/workflows/dasoco-deploy-logo.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dasoco-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Backup and deploy logo
+        env:
+          SSH_KEY: ${{ secrets.O2SWITCH_SSH_KEY }}
+        run: |
+          set -eu
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/dasoco
+          printf '%s\n' 'pioche.o2switch.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKr+J1/4usX6YVFM65qDHUtMUdF90bWuIU6FK9AuZwMT' > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/dasoco' EXIT
+          opts=(-i "$HOME/.ssh/dasoco" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes)
+          ssh "${opts[@]}" biya5520@pioche.o2switch.net 'set -eu; test -f ~/dasoco-web/assets/brand-mark.svg; mkdir -p ~/dasoco-deploy-backups; cp -p ~/dasoco-web/assets/brand-mark.svg ~/dasoco-deploy-backups/brand-mark-$(date +%Y%m%d-%H%M%S).svg'
+          scp "${opts[@]}" dasoco/assets/brand-mark.svg biya5520@pioche.o2switch.net:dasoco-web/assets/brand-mark.svg.new
+          ssh "${opts[@]}" biya5520@pioche.o2switch.net 'chmod 644 ~/dasoco-web/assets/brand-mark.svg.new && mv ~/dasoco-web/assets/brand-mark.svg.new ~/dasoco-web/assets/brand-mark.svg'
+          curl --fail --silent --show-error --retry 3 "https://dasoco.fr/assets/brand-mark.svg?deploy=$GITHUB_SHA" | cmp - dasoco/assets/brand-mark.svg
