@@ -2,7 +2,7 @@ name: DASOCO - Atelier 357
 on:
   push:
     branches: [dasoco-atelier357-20261230]
-    paths: ['dasoco/demos/atelier-357-gestion.html']
+    paths: ['dasoco/demos/atelier-357.html']
 permissions:
   contents: read
 concurrency:
@@ -30,6 +30,23 @@ jobs:
             p.goto(Path('atelier-357.html').resolve().as_uri())
             p.get_by_label('Photo suivante').click()
             print(p.locator('#caption').text_content(),p.evaluate("Array.from(document.images,x=>x.naturalWidth)"))
+            def size():assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            size()
+            p.locator('#filters button').nth(1).click()
+            assert p.locator('.tile').count()==2
+            p.locator('.tile').first.click()
+            p.locator('#fav').click()
+            p.locator('#use').click()
+            p.locator('#width').fill('180')
+            p.locator('#next').click()
+            p.locator('#town').fill('Aix')
+            p.locator('#next').click()
+            assert '180' in p.locator('#brief').inner_text() and 'Aix' in p.locator('#brief').inner_text()
+            size()
+            with p.expect_download() as sheet:p.locator('#download').click()
+            assert 'Aix' in sheet.value.path().read_text()
+            p.reload()
+            assert p.locator('#saved').inner_text().endswith('1)')
             p.locator('header').scroll_into_view_if_needed()
             p.locator('a[href*="gestion"]').first.click()
             p.wait_for_selector('.stats')
@@ -87,7 +104,7 @@ jobs:
           chmod 600 ~/.ssh/o2switch
           ssh-keygen -y -P '' -f ~/.ssh/o2switch >/dev/null
           ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
-      - name: Backup and publish only the two Atelier 357 demos
+      - name: Backup and publish only the Atelier 357 storefront
         env:
           DOCROOT: ${{ steps.domain.outputs.path }}
         run: |
@@ -96,23 +113,22 @@ jobs:
           opts=(-i "$HOME/.ssh/o2switch" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
           test "$DOCROOT" = /home/biya5520/dasoco-web
           stage=$(ssh "${opts[@]}" "$host" 'mktemp -d "$HOME/atelier357.XXXXXXXX"')
-          scp "${opts[@]}" dasoco/demos/atelier-357{,-gestion}.html "$host:$stage/"
+          scp "${opts[@]}" dasoco/demos/atelier-357.html "$host:$stage/"
           ssh "${opts[@]}" "$host" bash -s -- "$DOCROOT/demos" "$stage" <<'REMOTE'
           set -eu
           cd "$1"
           stage=$2
-          echo '9b905c2e107f4c73c23ff63cb7f358bf895394d4920775d41dfe6f2ab77f9a79  atelier-357-gestion.html' | sha256sum -c -
-          echo 'c633e8c326d8809dc549812c478ad3970b1c3ed641e7e2d9b90dda10ab7c97ed  atelier-357.html' | sha256sum -c -
+          echo '7f7726a69132f8a76edd07ea0949518f3e6c4371cd6184d0d6bb0d5c7cb39034  atelier-357.html' | sha256sum -c -
           mkdir "$stage/backup"
-          cp -p atelier-357{,-gestion}.html "$stage/backup/"
+          cp -p atelier-357.html "$stage/backup/"
           trap 'cp -p "$stage"/backup/*.html ./' ERR
-          for name in atelier-357-gestion.html atelier-357.html; do
+          for name in atelier-357.html; do
             install -m 644 "$stage/$name" ".$name.tmp"
             mv -f ".$name.tmp" "$name"
             cmp "$name" "$stage/$name"
           done
           REMOTE
-          for file in atelier-357-gestion.html atelier-357.html; do
+          for file in atelier-357.html; do
             curl -fsSL --retry 2 "https://dasoco.fr/demos/$file?check=$GITHUB_RUN_ID" | cmp "dasoco/demos/$file" -
           done
       - name: Remove temporary SSH access
