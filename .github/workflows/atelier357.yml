@@ -9,7 +9,46 @@ concurrency:
   group: o2switch-dasoco
   cancel-in-progress: false
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test mobile and desktop demo
+        working-directory: dasoco/demos
+        run: |
+          python3 -m venv /tmp/atelier-test
+          /tmp/atelier-test/bin/pip install -q playwright==1.51.0
+          /tmp/atelier-test/bin/python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           for width in [1400,390]:
+            p=b.new_page(viewport=dict(width=width,height=890))
+            p.set_default_timeout(5000)
+            p.on('pageerror',lambda e: print('error',e))
+            p.goto(Path('atelier-357.html').resolve().as_uri())
+            p.get_by_label('Photo suivante').click()
+            print(p.locator('#caption').text_content(),p.evaluate("Array.from(document.images,x=>x.naturalWidth)"))
+            p.locator('header').scroll_into_view_if_needed()
+            p.locator('a[href*="gestion"]').first.click()
+            p.wait_for_selector('.stats')
+            p.screenshot(path=f'/tmp/ui{width}.png')
+            def chk():assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),p.locator('h1').inner_text()
+            chk()
+            def click(t):p.get_by_text(t,exact=True).first.click()
+            def fill(q,x):p.locator('#'+q).fill(x)
+            p.locator('header .primary').click();chk();fill('customer','Essai');p.get_by_label('Désignation').fill('Meuble');p.get_by_label('Prix HT (€)').fill('500');click('Enregistrer le devis');chk();click('Accepter le devis');click('Suivi atelier');fill('cost','100');click('Enregistrer');click('Saisir un acompte');fill('cash','100');click('Enregistrer');click('Créer la facture');print(p.locator('.sum').inner_text());chk();click('Saisir un règlement');click('Enregistrer');assert 'Réglée' in p.locator('#v').inner_text()
+            p.reload();p.wait_for_selector(".stats")
+            for i in [1,2,3,4,5,6]:
+             if width<850:p.locator('#menu').click()
+             p.locator('nav a').nth(i).click();chk()
+            with p.expect_download() as dl:click('Exporter les factures CSV')
+            assert 'Essai' in dl.value.path().read_text()
+            p.close()
+          PY
   publish:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
