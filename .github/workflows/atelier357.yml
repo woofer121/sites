@@ -1,0 +1,87 @@
+name: DASOCO - Atelier 357
+on:
+  push:
+    branches: [dasoco-atelier357-20261230]
+    paths: ['dasoco/demos/atelier-357-gestion.html']
+permissions:
+  contents: read
+concurrency:
+  group: o2switch-dasoco
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate demo
+        run: |
+          test -s dasoco/demos/atelier-357-gestion.html
+          test -s dasoco/demos/atelier-357.html
+          grep -q 'Démonstration' dasoco/demos/atelier-357-gestion.html
+      - name: Get runner IP
+        id: runner-ip
+        run: echo "ipv4=$(curl -4fsS https://api.ipify.org)" >> "$GITHUB_OUTPUT"
+      - name: Allow runner SSH access temporarily and identify the correct DASOCO root
+        id: domain
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
+          RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
+        run: |
+          test -n "$CPANEL_API_TOKEN" && test -n "$RUNNER_IP"
+          response=$(curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" "https://pioche.o2switch.net:2083/execute/SshWhitelist/add?address=$RUNNER_IP&port=22")
+          printf '%s' "$response" | jq -e '.status == 1' >/dev/null
+          docroot=$(curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" 'https://pioche.o2switch.net:2083/execute/DomainInfo/single_domain_data?domain=dasoco.fr' | jq -er '.data.documentroot | select(type=="string")')
+          case "$docroot" in /home/biya5520/*) ;; *) echo "Unexpected domain root"; exit 1 ;; esac
+          printf 'path=%s\n' "$docroot" >> "$GITHUB_OUTPUT"
+      - name: Prepare existing SSH connection
+        env:
+          SSH_KEY: ${{ secrets.O2SWITCH_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          python3 - <<'PY'
+          import os
+          key=os.environ['SSH_KEY'].replace(chr(13),'').replace(chr(92)+'n',chr(10)).strip()
+          if key.startswith('"') and key.endswith('"'): key=key[1:-1]
+          assert key
+          open(os.path.expanduser('~/.ssh/o2switch'),'w').write(key+'\n')
+          PY
+          chmod 600 ~/.ssh/o2switch
+          ssh-keygen -y -P '' -f ~/.ssh/o2switch >/dev/null
+          ssh-keyscan -H pioche.o2switch.net >> ~/.ssh/known_hosts
+      - name: Backup and publish only the two Atelier 357 demos
+        env:
+          DOCROOT: ${{ steps.domain.outputs.path }}
+        run: |
+          set -euo pipefail
+          host=biya5520@pioche.o2switch.net
+          opts=(-i "$HOME/.ssh/o2switch" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+          test "$DOCROOT" = /home/biya5520/dasoco-web
+          stage=$(ssh "${opts[@]}" "$host" 'mktemp -d "$HOME/atelier357.XXXXXXXX"')
+          scp "${opts[@]}" dasoco/demos/atelier-357{,-gestion}.html "$host:$stage/"
+          ssh "${opts[@]}" "$host" bash -s -- "$DOCROOT/demos" "$stage" <<'REMOTE'
+          set -eu
+          cd "$1"
+          stage=$2
+          echo '9b905c2e107f4c73c23ff63cb7f358bf895394d4920775d41dfe6f2ab77f9a79  atelier-357-gestion.html' | sha256sum -c -
+          echo 'c633e8c326d8809dc549812c478ad3970b1c3ed641e7e2d9b90dda10ab7c97ed  atelier-357.html' | sha256sum -c -
+          mkdir "$stage/backup"
+          cp -p atelier-357{,-gestion}.html "$stage/backup/"
+          trap 'cp -p "$stage"/backup/*.html ./' ERR
+          for name in atelier-357-gestion.html atelier-357.html; do
+            install -m 644 "$stage/$name" ".$name.tmp"
+            mv -f ".$name.tmp" "$name"
+            cmp "$name" "$stage/$name"
+          done
+          REMOTE
+          for file in atelier-357-gestion.html atelier-357.html; do
+            curl -fsSL --retry 2 "https://dasoco.fr/demos/$file?check=$GITHUB_RUN_ID" | cmp "dasoco/demos/$file" -
+          done
+      - name: Remove temporary SSH access
+        if: always() && steps.runner-ip.outputs.ipv4 != ''
+        env:
+          CPANEL_API_TOKEN: ${{ secrets.O2SWITCH_CPANEL_API_TOKEN }}
+          RUNNER_IP: ${{ steps.runner-ip.outputs.ipv4 }}
+        run: |
+          for direction in in out; do
+            curl -fsS -H "Authorization: cpanel biya5520:$CPANEL_API_TOKEN" "https://pioche.o2switch.net:2083/execute/SshWhitelist/remove?address=$RUNNER_IP&port=22&direction=$direction" >/dev/null || true
+          done
